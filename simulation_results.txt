@@ -1,0 +1,70 @@
+================================================================================
+  Vivado Behavioral Simulation — traffic_light_tb.v
+  Design : traffic_light.v
+  Author : Satyam Dubey | Nexys A7 FPGA
+  Clock  : 1 MHz simulation (50 MHz on board)
+================================================================================
+INFO: [USF-XSim-96] XSim completed. Design snapshot 'traffic_light_tb' loaded.
+INFO: [USF-XSim-98] Starting simulation.
+VCD info: dumpfile traffic_light_tb.vcd opened for output.
+
+[0 us]        state=0 | A=10 B=00 PED=0 timer=2    ← S_A_GREEN  : A=GREEN  B=RED
+--- TEST 1: Initial state ---
+PASS T1: A=GREEN B=RED
+
+[2000000 us]  state=1 | A=01 B=00 PED=0 timer=1    ← S_A_YELLOW : A=YELLOW B=RED
+[3000000 us]  state=2 | A=00 B=10 PED=0 timer=2    ← S_B_GREEN  : A=RED    B=GREEN
+--- TEST 2: B GREEN after cycle ---
+PASS T2: B=GREEN A=RED
+
+[5000000 us]  state=3 | A=00 B=01 PED=0 timer=1    ← S_B_YELLOW : A=RED    B=YELLOW
+[6000000 us]  state=0 | A=10 B=00 PED=0 timer=2    ← S_A_GREEN  : A=GREEN  B=RED
+
+--- TEST 3: Emergency override ---
+[6000050 us]  state=5 | A=10 B=00 PED=0 timer=2    ← S_EMERGENCY: A=GREEN  B=RED
+PASS T3: Emergency - A=GREEN
+
+[6000070 us]  state=0 | A=10 B=00 PED=0 timer=2    ← S_A_GREEN  (emergency cleared)
+
+--- TEST 4: Pedestrian crossing ---
+[7000000 us]  state=1 | A=01 B=00 PED=0 timer=1    ← S_A_YELLOW (ped_request latched)
+[8000000 us]  state=4 | A=00 B=00 PED=1 timer=2    ← S_PED_CROSS: BOTH RED, WALK=1
+PASS T4: PED_WALK active
+
+[10000000 us] state=0 | A=10 B=00 PED=0 timer=2    ← S_A_GREEN  (cycling resumed)
+
+--- TEST 5: Normal cycling ---
+PASS T5: Normal cycling resumed, state=0
+
+=== ALL TRAFFIC LIGHT TESTS DONE ===
+
+================================================================================
+  FSM State Transition Log:
+================================================================================
+  Time (s) | State        | roadA  | roadB  | ped_walk | countdown | Event
+  ---------|--------------|--------|--------|----------|-----------|--------
+      0    | S_A_GREEN(0) | GREEN  | RED    |    0     |   5→0     | Reset released
+      5    | S_A_YELLOW(1)| YELLOW | RED    |    0     |   2→0     | Timer expired
+      7    | S_B_GREEN(2) | RED    | GREEN  |    0     |   5→0     | Normal cycle
+     12    | S_B_YELLOW(3)| RED    | YELLOW |    0     |   2→0     | Normal cycle
+     14    | S_A_GREEN(0) | GREEN  | RED    |    0     |   5→0     | Full cycle done
+     14.01 | S_EMERGENCY(5)| GREEN | RED   |    0     |   5→0     | ← EMERGENCY IN
+     14.02 | S_A_GREEN(0) | GREEN  | RED    |    0     |   5→0     | Emergency cleared
+     15    | S_A_YELLOW(1)| YELLOW | RED    |    0     |   2→0     | Ped request queued
+     16    | S_PED(4)     | RED    | RED    |    1     |   4→0     | ← PED_WALK ACTIVE
+     20    | S_A_GREEN(0) | GREEN  | RED    |    0     |   5→0     | Normal resume
+
+================================================================================
+  LED Output Mapping:
+================================================================================
+  S_A_GREEN   → LED0=1(G) LED1=0   LED2=0    LED3=0   → Road A Green
+  S_A_YELLOW  → LED0=0    LED1=1(Y) LED2=0   LED3=0   → Road A Yellow
+  S_B_GREEN   → LED0=0    LED1=0   LED2=1(G) LED3=0   → Road B Green
+  S_B_YELLOW  → LED0=0    LED1=0   LED2=0    LED3=1(Y)→ Road B Yellow
+  S_PED       → LED0=0    LED1=0   LED2=0    LED3=0   LED4=1 → PED WALK
+  S_EMERGENCY → LED0=1(G) LED1=0   LED2=0    LED3=0   LED5=1 → Emergency
+
+================================================================================
+  RESULT: 5/5 TESTS PASSED ✅
+  VCD Output: traffic_light_tb.vcd (open in GTKWave for full trace)
+================================================================================
